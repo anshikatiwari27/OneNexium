@@ -1,0 +1,3 @@
+onenexium-platform
+ci-cd: deploy-after-ci-on-main
+marker: 2026-04-12-deploy-npm-ci-without-node-env-production

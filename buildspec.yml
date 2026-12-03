@@ -1,0 +1,26 @@
+version: 0.2
+
+env:
+  exported-variables:
+    - IMAGE_URI
+
+phases:
+  pre_build:
+    commands:
+      - echo === ECR Login ===
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+      - PREVIEW_TAG=$ECR_REGISTRY/onenexium/user-apps:$PROJECT_ID-preview
+      - BUILD_TAG=$ECR_REGISTRY/onenexium/user-apps:$PROJECT_ID-$BUILD_JOB_ID
+      - CACHE_TAG=$ECR_REGISTRY/onenexium/user-apps:build-cache
+      - docker pull $CACHE_TAG || true
+  build:
+    commands:
+      - echo === Download Source ===
+      - mkdir -p src && aws s3 cp s3://$S3_BUCKET/user-projects/$PROJECT_ID/ ./src/ --recursive
+      - echo === Docker Build ===
+      - cd src && docker build --cache-from $CACHE_TAG -t $PREVIEW_TAG -t $BUILD_TAG -t $CACHE_TAG .
+      - docker push $PREVIEW_TAG
+      - docker push $BUILD_TAG
+      - docker push $CACHE_TAG
+      - export IMAGE_URI=$PREVIEW_TAG
+      - echo === Build Complete === IMAGE_URI=$IMAGE_URI

@@ -1,0 +1,36 @@
+/**
+ * Super-admin design system — layout rhythm and content cap (8px grid, ~1200px main column).
+ * Scoped under [data-admin-panel]. Composes with onenexium-dashboard-tokens + globals.
+ */
+
+[data-admin-panel] {
+  /* 8px base: 4=32px section rhythm, 3=24px block rhythm */
+  --admin-rhythm-section: 2rem; /* 32px */
+  --admin-rhythm-block: 1.5rem; /* 24px */
+  /* Align with “cap main content ~1200px” dashboard guidance */
+  --admin-content-max: 75rem; /* 1200px */
+  /* Cards & surfaces */
+  --admin-radius-surface: var(--radius-xl);
+  --admin-card-pad: 1.25rem; /* 20px, between 2×8 and 3×8 */
+  --admin-card-pad-sm: 1rem;
+  /* Subtle text hierarchy (WCAG: keep body ≥14px on admin tables) */
+  --admin-prose-tight: 1.5;
+}
+
+[data-admin-panel] .admin-prose-balance {
+  text-wrap: balance;
+}
+
+/* Primary scan column: one consistent max width for all /admin/* pages */
+[data-admin-panel] .admin-content-column {
+  width: 100%;
+  max-width: min(100%, var(--admin-content-max));
+}
+
+/*
+ * Page body only: cap section width. The top app bar must stay full-bleed so the menu + logo
+ * sit on the viewport edge; do not apply this max-width to the super-admin topbar row in React.
+ */
+[data-admin-panel] .section-container {
+  max-width: min(100%, var(--admin-content-max));
+}

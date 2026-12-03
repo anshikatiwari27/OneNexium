@@ -1,0 +1,64 @@
+/**
+ * Platform / admin shell — aliases to global theme tokens (globals.css + html.dark).
+ * Shadows and nav tints use the enterprise blue scale (#2563EB light / #3B82F6 dark).
+ */
+
+:root {
+  --nx-bg: var(--background);
+  --nx-surface: var(--card);
+  --nx-surface-2: var(--secondary);
+  --nx-surface-3: var(--muted);
+  --nx-border: var(--border);
+  --nx-border-2: var(--border-strong);
+  --nx-text: var(--foreground);
+  --nx-text-2: var(--text-body);
+  --nx-text-3: var(--muted-foreground);
+  --nx-violet: var(--accent-purple);
+  --nx-blue: var(--primary);
+  --nx-blue-2: var(--primary);
+  --nx-blue-3: var(--primary);
+  --nx-green: var(--success);
+  --nx-red: var(--destructive);
+  --nx-amber: var(--warning);
+  --nx-sky: var(--info);
+  --nx-green-bg: var(--success-subtle);
+  --nx-amber-bg: var(--warning-subtle);
+  --nx-sidebar-bg: var(--card);
+
+  --nx-topbar-bg: rgba(255, 255, 255, 0.88);
+  --nx-sidebar-shadow: 1px 0 20px -4px rgba(15, 23, 42, 0.06);
+
+  --nx-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -2px rgba(15, 23, 42, 0.06);
+  --nx-card-shadow-hover: 0 8px 28px -4px rgba(15, 23, 42, 0.1), 0 2px 10px -2px rgba(15, 23, 42, 0.05);
+  --nx-composer-shadow: 0 4px 28px -4px rgba(15, 23, 42, 0.08), 0 12px 40px -8px rgba(37, 99, 235, 0.07);
+  --nx-shadow-primary-hover: 0 4px 22px rgba(37, 99, 235, 0.2);
+  --nx-nav-active-bg: rgba(37, 99, 235, 0.08);
+  --nx-nav-active-border: rgba(37, 99, 235, 0.22);
+  --nx-nav-pill-bg: rgba(37, 99, 235, 0.07);
+
+  /** Main workspace canvas — aligns with surface / spec background */
+  --nx-workspace-canvas: #f9fafb;
+  --nx-workspace-veil: radial-gradient(
+    ellipse 120% 80% at 50% -20%,
+    rgba(37, 99, 235, 0.05),
+    transparent 58%
+  );
+}
+
+html.dark {
+  --nx-workspace-canvas: #0b0b0f;
+  --nx-workspace-veil: radial-gradient(
+    ellipse 120% 80% at 50% -20%,
+    rgba(59, 130, 246, 0.07),
+    transparent 58%
+  );
+  --nx-topbar-bg: rgba(17, 24, 39, 0.88);
+  --nx-sidebar-shadow: 1px 0 24px -4px rgba(0, 0, 0, 0.45);
+  --nx-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.32), 0 4px 16px -3px rgba(0, 0, 0, 0.28);
+  --nx-card-shadow-hover: 0 8px 30px -4px rgba(0, 0, 0, 0.48), 0 2px 8px -2px rgba(0, 0, 0, 0.28);
+  --nx-composer-shadow: 0 4px 32px -6px rgba(0, 0, 0, 0.5), 0 12px 48px -8px rgba(59, 130, 246, 0.1);
+  --nx-shadow-primary-hover: 0 4px 22px rgba(59, 130, 246, 0.28);
+  --nx-nav-active-bg: rgba(59, 130, 246, 0.12);
+  --nx-nav-active-border: rgba(59, 130, 246, 0.3);
+  --nx-nav-pill-bg: rgba(255, 255, 255, 0.06);
+}

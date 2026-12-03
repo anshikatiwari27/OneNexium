@@ -1,0 +1,69 @@
+# Deploy to Platform EC2 over SSH after CI succeeds on main (push only), or manually.
+#
+# Flow (automatic):
+#   push → CI workflow (typecheck + build + db_migrate) → on success → this workflow runs → SSH → git checkout → npm ci → build → migrations → DEPLOY_POST_BUILD
+#
+# Secrets / vars (environment `production`):
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_PRIVATE_KEY
+#   vars: DEPLOY_APP_PATH, optional DEPLOY_POST_BUILD
+#
+# The server clone must fetch from GitHub (deploy key). IAM on EC2 loads Secrets Manager at `next start` — not used during GitHub Actions.
+
+name: Deploy (EC2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Git branch to deploy"
+        required: true
+        default: main
+
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main, master]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       (github.event.workflow_run.head_branch == 'main' || github.event.workflow_run.head_branch == 'master'))
+
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          script_stop: true
+          command_timeout: 25m
+          script: |
+            set -euo pipefail
+            cd "${{ vars.DEPLOY_APP_PATH }}"
+            git fetch origin --prune
+            if [ "${{ github.event_name }}" = "workflow_run" ]; then
+              git checkout "${{ github.event.workflow_run.head_sha }}"
+            else
+              BRANCH="${{ github.event.inputs.branch }}"
+              git fetch origin "${BRANCH}"
+              git checkout -B "${BRANCH}" "origin/${BRANCH}"
+            fi
+            # Install devDependencies — Next/Tailwind/PostCSS need them at build time.
+            # Do not set NODE_ENV=production before npm ci (same rule as CI).
+            unset NODE_ENV
+            npm ci
+            npm run build
+            bash scripts/deploy-migrate.sh
+            export NODE_ENV=production
+            ${{ vars.DEPLOY_POST_BUILD }}

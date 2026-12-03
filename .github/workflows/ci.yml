@@ -1,0 +1,99 @@
+# Continuous integration — runs on every PR and push to default branch.
+# Uses dummy public env vars so `next build` matches production shape without real secrets.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Required by @t3-oss/env-nextjs client schema (see shared/lib/env.ts)
+  NEXT_PUBLIC_SITE_URL: https://ci.example.invalid
+  NEXT_PUBLIC_APP_NAME: OneNexium
+  # Avoid accidental Secrets Manager access during build (instrumentation is Node server-only)
+  AWS_SECRETS_BOOTSTRAP: "0"
+  # Do not set NODE_ENV=production here — `npm ci` would skip devDependencies and
+  # `tsc` / `next build` would fail without @types/node, drizzle-kit, tailwind, etc.
+
+jobs:
+  # Applies committed SQL migrations to an ephemeral Postgres — catches broken migrations before deploy.
+  db_migrate:
+    name: drizzle migrate (CI Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: onenexium_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d onenexium_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/onenexium_ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Drizzle migrations
+        run: npm run db:migrate
+
+  # Required for merge: typecheck + production build (no repo secrets).
+  verify:
+    name: typecheck & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Next.js production build
+        run: npm run build
+
+  # Informational until ESLint is green repo-wide (shadcn / legacy rules).
+  lint:
+    name: eslint (optional)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint

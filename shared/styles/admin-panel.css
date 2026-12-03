@@ -1,0 +1,23 @@
+/**
+ * Super-admin panel — scoped to [data-admin-panel]. Reuses --nx-* from
+ * onenexium-dashboard-tokens.css; adds focus rings and print rules only.
+ * Visual chrome (canvas, topbar) is applied in React via Tailwind + CSS vars.
+ */
+@import "./admin-design-system.css";
+
+[data-admin-panel] {
+  /* Reinforce legibility on admin canvas */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-admin-panel] :where(a[href^="/admin"]):not([class*="rounded-full"]) {
+  text-underline-offset: 3px;
+}
+
+@media print {
+  [data-admin-panel] .no-print,
+  [data-admin-panel] button[aria-label="Close navigation"] {
+    display: none !important;
+  }
+}

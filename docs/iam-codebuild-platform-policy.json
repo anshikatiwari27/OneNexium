@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CodeBuildStartAndInspect",
+      "Effect": "Allow",
+      "Action": [
+        "codebuild:StartBuild",
+        "codebuild:BatchGetBuilds"
+      ],
+      "Resource": [
+        "arn:aws:codebuild:ap-south-1:268054298224:project/onenexium-site-builder",
+        "arn:aws:codebuild:ap-south-1:268054298224:build/*"
+      ]
+    },
+    {
+      "Sid": "CloudWatchLogsForCodeBuildJob",
+      "Effect": "Allow",
+      "Action": [
+        "logs:GetLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": [
+        "arn:aws:logs:ap-south-1:268054298224:log-group:/aws/codebuild/onenexium-site-builder",
+        "arn:aws:logs:ap-south-1:268054298224:log-group:/aws/codebuild/onenexium-site-builder:log-stream:*"
+      ]
+    }
+  ]
+}

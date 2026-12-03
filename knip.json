@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "app/**/*.{ts,tsx}",
+    "proxy.ts",
+    "instrumentation.ts",
+    "auth.ts",
+    "auth.config.ts",
+    "next.config.ts"
+  ],
+  "project": ["**/*.{ts,tsx}"],
+  "ignore": [
+    "**/*.d.ts",
+    "public/**",
+    "scripts/**",
+    "drizzle/**",
+    ".next/**"
+  ]
+}
